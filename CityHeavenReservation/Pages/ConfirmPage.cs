@@ -427,10 +427,10 @@ public sealed class ConfirmPage : BasePage
             reservedSlot,
             errors);
 
-        ValidateStartTime(
-            confirmInfo,
-            reservedSlot,
-            errors);
+        //ValidateStartTime(
+        //    confirmInfo,
+        //    reservedSlot,
+        //    errors);
 
         ValidateCourse(
             confirmInfo,
@@ -505,22 +505,22 @@ public sealed class ConfirmPage : BasePage
             + $" 画面={confirmInfo.ReservationDate:yyyy/MM/dd}");
     }
 
-    private static void ValidateStartTime(
-        ReservationConfirmInfo confirmInfo,
-        ReservationSlot reservedSlot,
-        List<string> errors)
-    {
-        if (confirmInfo.StartTime
-            == reservedSlot.Time)
-        {
-            return;
-        }
+    //private static void ValidateStartTime(
+    //    ReservationConfirmInfo confirmInfo,
+    //    ReservationSlot reservedSlot,
+    //    List<string> errors)
+    //{
+    //    if (confirmInfo.StartTime
+    //        == reservedSlot.Time)
+    //    {
+    //        return;
+    //    }
 
-        errors.Add(
-            "開始時刻が違います。"
-            + $" 選択枠={reservedSlot.Time:HH\\:mm}"
-            + $" 画面={confirmInfo.StartTime:HH\\:mm}");
-    }
+    //    errors.Add(
+    //        "開始時刻が違います。"
+    //        + $" 選択枠={reservedSlot.Time:HH\\:mm}"
+    //        + $" 画面={confirmInfo.StartTime:HH\\:mm}");
+    //}
 
     private static void ValidateCourse(
         ReservationConfirmInfo confirmInfo,

@@ -127,6 +127,12 @@ public sealed class OptionPage : BasePage
                 + "「確定して次へ」ボタンがありません。");
         }
 
+        // 本指名（２回目以降）を選択します。
+        await SelectOrderPriceBAsync();
+
+        // 利用可能なオプションを選択します。
+        await SelectOptionsAsync("29695", "29696", "29699");
+
         /*
          * オプションが選択されていないことをログ出力します。
          * ラジオボタン・チェックボックスの両方を確認します。
@@ -140,9 +146,8 @@ public sealed class OptionPage : BasePage
 
         if (visibleCheckedOptionCount > 0)
         {
-            throw new InvalidOperationException(
-                "画面上でオプションが選択されています。"
-                + "自動処理を停止します。");
+            Console.WriteLine(
+                $"選択済みオプション数: {visibleCheckedOptionCount}");
         }
 
         Console.WriteLine(
@@ -187,7 +192,8 @@ public sealed class OptionPage : BasePage
         ILocator checkedInputs =
             _page.Locator(
                 "input[type='checkbox']:checked,"
-                + "input[type='radio']:checked");
+                + "input[type='radio']:checked"
+                + ":not([name='order_price'])");
 
         int inputCount =
             await checkedInputs.CountAsync();
@@ -248,5 +254,95 @@ public sealed class OptionPage : BasePage
         }
 
         return visibleCheckedCount;
+    }
+
+    /// <summary>
+    /// 本指名（２回目以降）を選択します。
+    /// </summary>
+    public async Task SelectOrderPriceBAsync()
+    {
+        await WaitForDisplayAsync();
+
+        ILocator targetLabel =
+            _page.Locator(
+                "label[for='option_state_repeat_order_price']");
+
+        ILocator targetInput =
+            _page.Locator(
+                "#option_state_repeat_order_price");
+
+        await targetLabel.WaitForAsync(
+            new LocatorWaitForOptions
+            {
+                State = WaitForSelectorState.Visible,
+                Timeout = 10_000
+            });
+
+        await targetLabel.ScrollIntoViewIfNeededAsync();
+        await targetLabel.HighlightAsync();
+
+        await targetLabel.ClickAsync(
+            new LocatorClickOptions
+            {
+                Timeout = 10_000
+            });
+
+        // Bが選択されたことを確認
+        if (!await targetInput.IsCheckedAsync())
+        {
+            throw new InvalidOperationException(
+                "本指名（２回目以降）の選択に失敗しました。");
+        }
+
+        Console.WriteLine(
+            "本指名（２回目以降）を選択しました。");
+    }
+
+    /// <summary>
+    /// 指定された複数のオプションを選択します。
+    /// </summary>
+    public async Task SelectOptionsAsync(params string[] optionIds)
+    {
+        await WaitForDisplayAsync();
+
+        foreach (string optionId in optionIds)
+        {
+            ILocator targetInput =
+                _page.Locator($"#option_state{optionId}");
+
+            ILocator targetLabel =
+                _page.Locator(
+                    $"label[for='option_state{optionId}']");
+
+            await targetLabel.WaitForAsync(
+                new LocatorWaitForOptions
+                {
+                    State = WaitForSelectorState.Visible,
+                    Timeout = 10_000
+                });
+
+            // 未選択の場合のみクリック
+            if (!await targetInput.IsCheckedAsync())
+            {
+                await targetLabel.ScrollIntoViewIfNeededAsync();
+                await targetLabel.HighlightAsync();
+
+                await targetLabel.ClickAsync(
+                    new LocatorClickOptions
+                    {
+                        Timeout = 10_000
+                    });
+            }
+
+            // 選択結果を確認
+            if (!await targetInput.IsCheckedAsync())
+            {
+                throw new InvalidOperationException(
+                    $"オプション {optionId} の選択に失敗しました。");
+            }
+
+            Console.WriteLine(
+                $"オプション {optionId} を選択しました。");
+        }
     }
 }

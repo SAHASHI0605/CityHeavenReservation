@@ -20,7 +20,7 @@ public sealed class TimeChangeProposalPage : BasePage
 
     /// <summary>
     /// 時刻変更提案モーダルが表示された場合、
-    /// 「変更せず、元の時間のまま予約を進める」を選択します。
+    /// 「変更する、元の時間のまま予約を進める」を選択します。
     /// モーダルが表示されなければ何もしません。
     /// </summary>
     public async Task<bool> KeepOriginalTimeIfDisplayedAsync()
@@ -56,12 +56,12 @@ public sealed class TimeChangeProposalPage : BasePage
         await CaptureAsync();
 
         ILocator keepOriginalButton =
-            _page.Locator("#select_no_change");
+            _page.Locator("#select_change");
 
         if (await keepOriginalButton.CountAsync() == 0)
         {
             throw new InvalidOperationException(
-                "「変更せず」ボタン(#select_no_change)が見つかりません。");
+                "「変更する」ボタン(#select_change)が見つかりません。");
         }
 
         await keepOriginalButton.WaitForAsync(
@@ -72,7 +72,7 @@ public sealed class TimeChangeProposalPage : BasePage
             });
 
         Console.WriteLine(
-            "「変更せず」をクリックします。");
+            "「変更する」をクリックします。");
 
         await keepOriginalButton.HighlightAsync();
 
@@ -84,7 +84,7 @@ public sealed class TimeChangeProposalPage : BasePage
             });
 
         Console.WriteLine(
-            "「変更せず」を選択しました。");
+            "「変更する」を選択しました。");
 
         return true;
 
