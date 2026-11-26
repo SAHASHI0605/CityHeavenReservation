@@ -271,6 +271,51 @@ public sealed class LineNotificationService
     }
 
     /// <summary>
+    /// 予約成立を確認したことをLINE通知します。
+    /// </summary>
+    public Task NotifyReservationCompletedAsync(
+        string storeName,
+        ReservationConfirmInfo confirmInfo,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(
+            confirmInfo);
+
+        string message =
+            "🎉【予約成立】\n"
+            + "\n"
+            + "予約が正常に成立しました。\n"
+            + "\n"
+            + $"店舗名：{storeName}\n"
+            + $"予約日："
+            + $"{confirmInfo.ReservationDate:yyyy/MM/dd}\n"
+            + $"開始時刻："
+            + $"{confirmInfo.StartTime:HH\\:mm}\n"
+            + $"女の子："
+            + $"{confirmInfo.GirlName}\n"
+            + $"コース："
+            + $"{confirmInfo.CourseName} "
+            + $"{confirmInfo.CourseMinutes}分\n"
+            + $"コース料金："
+            + $"{confirmInfo.CoursePrice:N0}円\n"
+            + $"指名料："
+            + $"{confirmInfo.NominationFee:N0}円\n"
+            + $"派遣エリア："
+            + $"{confirmInfo.DispatchLocationName}\n"
+            + $"交通費："
+            + $"{confirmInfo.TransportationFee:N0}円\n"
+            + $"合計："
+            + $"{confirmInfo.TotalPrice:N0}円\n"
+            + "\n"
+            + $"予約確定日時："
+            + $"{DateTime.Now:yyyy/MM/dd HH:mm:ss}";
+
+        return SendTextAsync(
+            message,
+            cancellationToken);
+    }
+
+    /// <summary>
     /// LINE通知を安全に送信します。
     ///
     /// 送信失敗時はログへ出力しますが、

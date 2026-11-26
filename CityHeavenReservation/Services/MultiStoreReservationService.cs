@@ -187,7 +187,17 @@ public sealed class MultiStoreReservationService
             token.ThrowIfCancellationRequested();
             if (!session.Reservation.SubmitReservation)
             {
-                await NotifyAsync(notification, $"[{session.Store.Name}] 確認画面で停止しました。最終送信はしていません。", token);
+                Console.WriteLine(
+                    $"[{session.Store.Name}] 確認画面で停止しました。");
+
+                if (notification is not null)
+                {
+                    await notification.TrySendAsync(
+                        t => notification.NotifyConfirmPageReachedAsync(
+                            info, t),
+                        token);
+                }
+
                 return true;
             }
 
@@ -199,8 +209,28 @@ public sealed class MultiStoreReservationService
             Console.WriteLine($"[{session.Store.Name}] {result}");
             await session.Capture.TryCaptureErrorAsync(session.Page,
                 confirmed ? "reservation_completed" : "submission_unknown");
-            await NotifyAsync(notification,
-                $"[{session.Store.Name}] {result}\n{info.ReservationDate:yyyy/MM/dd} {info.StartTime:HH:mm}\n{info.GirlName}\n{info.CourseName} {info.CourseMinutes}分", token);
+            if (notification is not null)
+            {
+                if (confirmed)
+                {
+                    // 予約成立確認済み
+                    await notification.TrySendAsync(
+                        t => notification.NotifyReservationCompletedAsync(
+                            session.Store.Name,
+                            info,
+                            t),
+                        token);
+                }
+                else
+                {
+                    // 予約送信済み・成立未確認
+                    await notification.TrySendAsync(
+                        t => notification.NotifyReservationSubmittedAsync(
+                            info,
+                            t),
+                        token);
+                }
+            }
             return true;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
